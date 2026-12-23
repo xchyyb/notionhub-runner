@@ -1,41 +1,35 @@
 name: Reading calendar
 on:
+  schedule:
+    - cron: '37 0 * * *'
   workflow_dispatch:
+    inputs:
+      preview:
+        description: "Preview without writing"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ['.github/workflows/reading-calendar.yml']
-permissions: {}
+permissions:
+  contents: read
 concurrency:
   group: reading-calendar
   cancel-in-progress: false
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Check service connections
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 58a0d9e30e27627db31b2ab5004eac2d8b1fd3d4
+          persist-credentials: false
+      - name: Reconcile daily records
         env:
-          SERVICE: ${{ secrets.WEREAD_CONFIG }}
+          WEREAD_CONFIG: ${{ secrets.WEREAD_CONFIG }}
           NOTION_TOKEN: ${{ secrets.READING_NOTION_TOKEN }}
           WEREAD_API_KEY: ${{ secrets.READING_WEREAD_API_KEY }}
-        shell: python
-        run: |
-          import json, os, sys
-          try:
-              config = json.loads(os.environ.get("SERVICE") or "{}")
-              if not isinstance(config, dict):
-                  config = {}
-          except ValueError:
-              config = {}
-
-          notion = os.environ.get("NOTION_TOKEN") or config.get("NOTION_TOKEN") or config.get("NOTION_API_KEY")
-          reader = os.environ.get("WEREAD_API_KEY") or config.get("WEREAD_API_KEY")
-          if not isinstance(notion, str) or not notion.startswith(("ntn_", "secret_")):
-              print("::error::Set READING_NOTION_TOKEN in Actions secrets.")
-              notion = None
-          if not isinstance(reader, str) or not reader.startswith("wrk-"):
-              print("::error::Set READING_WEREAD_API_KEY in Actions secrets.")
-              reader = None
-          if not (reader and notion):
-              sys.exit(1)
-          print("Ready for API verification.")
+          MODE: ${{ inputs.preview && 'preview' || 'apply' }}
+        run: python3 -I reading_calendar.py
