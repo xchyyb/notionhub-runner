@@ -40,6 +40,7 @@ jobs:
       DOUBAN_CONFIG: ${{ secrets.DOUBAN_CONFIG }}
       BILIBILI_CONFIG: ${{ secrets.BILIBILI_CONFIG }}
       FLOMO_CONFIG: ${{ secrets.FLOMO_CONFIG }}
+      DAYONE_CONFIG: ${{ secrets.DAYONE_CONFIG }}
       DIDA_CONFIG: ${{ secrets.DIDA_CONFIG }}
       NETEASEMUSIC_CONFIG: ${{ secrets.NETEASEMUSIC_CONFIG }}
       QQMUSIC_CONFIG: ${{ secrets.QQMUSIC_CONFIG }}
